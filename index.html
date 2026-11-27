@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ω-STICKMAN EVOLUTION — Civilization 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1220;color:#e8f4ff;font-family:system-ui,Arial,sans-serif;overflow:hidden;height:100dvh}
+header{height:42px;background:#111b2e;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #1e2d45}
+header b{color:#68eaff;letter-spacing:.5px}
+#phase{font-size:12px;color:#8ad4ff}
+#viewport{position:relative;width:100%;height:calc(100dvh - 360px);min-height:200px;background:#0a101c}
+canvas{display:block;width:100%;height:100%}
+.panel{height:360px;background:#111b2e;padding:8px 10px;overflow:auto;border-top:1px solid #1e2d45}
+button{border:0;border-radius:6px;padding:7px 11px;margin:2px;background:#1e5a78;color:#fff;font-weight:600;font-size:11px;cursor:pointer}
+button:hover{background:#26708f}
+button:active{transform:scale(.97)}
+.stats{font-size:11px;line-height:1.75;color:#bde8f2}
+#status{font-size:12px;color:#72eeff;margin-bottom:6px}
+#log{height:40px;overflow:auto;background:#0a1320;padding:5px 7px;font-size:10px;border-radius:5px;margin:6px 0}
+.team{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:6px 0}
+.worker{background:#0d1a2a;padding:6px;border-radius:5px;font-size:10px;border:1px solid #1a2c40}
+.tabs{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0}
+.section{background:#0d1a2a;border-radius:6px;padding:7px;margin:5px 0;font-size:11px;border:1px solid #1a2c40}
+.section b{color:#8de5ff}
+.small{font-size:10px;color:#9bb8c9}
+.controls{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+<b>Ω-STICKMAN CIVILIZATION 3D</b>
+<span id="phase">INICIANDO</span>
+</header>
+<div id="viewport"></div>
+<div class="panel">
+<div id="status">Criando comunidade 3D...</div>
+<div class="section" id="cloudPanel">
+<b>☁️ Inteligência e memória na nuvem</b>
+<div class="stats" id="cloudStatus">Ponte Cloudflare preparada. Toque em testar conexão para verificar o serviço.</div>
+<div class="controls">
+<button onclick="testCloudConnection()">TESTAR CONEXÃO</button>
+<button onclick="saveBrainsToCloud()">SALVAR 100 HABITANTES NA NUVEM</button>
+<button onclick="loadBrainsFromCloud()">CARREGAR MEMÓRIA DA NUVEM</button>
+<button onclick="askCloudAI()">PEDIR DECISÃO À IA</button>
+</div>
+<div class="small" id="cloudDetail">A chave secreta fica no Worker, nunca neste HTML. O salvamento local continua ativo.</div>
+<div class="small" id="cloudThought" aria-live="polite"></div>
+</div>
+<div class="controls">
+<button onclick="zoomCam(1.15)">ZOOM +</button>
+<button onclick="zoomCam(0.87)">ZOOM −</button>
+<button onclick="toggleFollow()">SEGUIR</button>
+<button onclick="centerCamera()">CENTRALIZAR</button>
+<button onclick="togglePause()">PAUSAR</button>
+<button onclick="toggleShadows()">SOMBRAS</button>
+</div>
+<div class="tabs">
+<button onclick="showTab('overview')">COMUNIDADE</button>
+<button onclick="showTab('people')">HABITANTES</button>
+<button onclick="showTab('economy')">ECONOMIA</button>
+<button onclick="showTab('government')">GOVERNO</button>
+<button onclick="showTab('memory')">APRENDIZADO</button>
+</div>
+<div id="overview" class="section">
+<b>Indicadores da civilização</b>
+<div class="stats">
+População: <span id="population">100</span> |
+Felicidade: <span id="happiness">70</span>%<br>
+Construções: <span id="structures">0</span> |
+Blocos: <span id="blocks">0</span><br>
+Experiências: <span id="experiences">0</span> |
+Erros: <span id="errors">0</span><br>
+Madeira: <span id="wood">0</span> |
+Pedra: <span id="stone">0</span> |
+Ferro: <span id="iron">0</span> |
+Cristal: <span id="crystal">0</span><br>
+Alimentos: <span id="food">100</span> |
+Moedas: <span id="coins">0</span> |
+Tesouro: <span id="treasury">0</span> |
+Correções: <span id="repairs">0</span>
+</div>
+</div>
+<div id="people" class="section" hidden>
+<b>Profissões e habitantes</b>
+<div id="jobs" class="stats"></div>
+<div id="team" class="team"></div>
+</div>
+<div id="economy" class="section" hidden>
+<b>Economia local</b>
+<div class="stats">
+Produção agrícola: <span id="production">0</span><br>
+Vendas: <span id="sales">0</span> |
+Salários: <span id="wages">0</span> |
+Impostos: <span id="taxes">0</span><br>
+Preço alimentos: <span id="foodPrice">2</span> |
+Preço madeira: <span id="woodPrice">3</span>
+</div>
+<button onclick="marketTransaction()">SIMULAR COMÉRCIO</button>
+<button onclick="payPublicProject()">FINANCIAR OBRA</button>
+</div>
+<div id="government" class="section" hidden>
+<b>Prefeitura e governo</b>
+<div class="stats">
+Presidente: <span id="president">ALEX</span> |
+Prefeito: <span id="mayor">BRUNO</span><br>
+Política: <span id="policy">Desenvolvimento comunitário</span><br>
+Aprovação: <span id="approval">70</span>% |
+Orçamento: <span id="budget">0</span>
+</div>
+<button onclick="governmentDecision('farm')">PRIORIZAR AGRICULTURA</button>
+<button onclick="governmentDecision('housing')">PRIORIZAR MORADIAS</button>
+<button onclick="governmentDecision('market')">PRIORIZAR COMÉRCIO</button>
+<button onclick="governmentDecision('public')">PRIORIZAR SERVIÇOS</button>
+</div>
+<div id="memory" class="section" hidden>
+<b>Memória coletiva</b>
+<div class="stats">
+Geração: <span id="generation">1</span> |
+Experiências: <span id="memoryExp">0</span><br>
+Conhecimentos: <span id="knowledge">0</span> |
+Estratégias: <span id="shared">0</span> |
+Eficiência: <span id="efficiency">0</span>
+</div>
+</div>
+<div id="log">Civilização 3D iniciada.</div>
+<div class="controls">
+<button onclick="saveNow()">SALVAR</button>
+<button onclick="newWorld()">NOVO MUNDO</button>
+<button onclick="resetLearning()">ZERAR APRENDIZADO</button>
+</div>
+</div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id);
+const SAVE_KEY = "omega_civ3d_memory_v1";
+const WORLD_KEY = "omega_civ3d_world_v1";
+let paused = false, follow = true, shadowsEnabled = true, simTime = 0, lastSave = 0;
+let sessionStarted = Date.now(), currentTab = "overview", batchNumber = 0, partCounter = 0;
+const viewport = $("viewport");
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:"high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(viewport.clientWidth,viewport.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+viewport.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a101c);
+scene.fog = new THREE.Fog(0x0a101c,70,160);
+const camera = new THREE.PerspectiveCamera(50,viewport.clientWidth/viewport.clientHeight,.5,300);
+camera.position.set(35,32,45);
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.maxPolarAngle = Math.PI*.48; controls.minDistance = 12; controls.maxDistance = 130;
+controls.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0x9ec9ff,0x1a2a1a,.55));
+const sun = new THREE.DirectionalLight(0xfff2d6,1.15);
+sun.position.set(40,55,25); sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.near=5; sun.shadow.camera.far=140;
+sun.shadow.camera.left=-55; sun.shadow.camera.right=55; sun.shadow.camera.top=55; sun.shadow.camera.bottom=-55;
+sun.shadow.bias=-.0003; scene.add(sun);
+const fill = new THREE.DirectionalLight(0x6eb8ff,.25); fill.position.set(-30,20,-20); scene.add(fill);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:0x2a5a3d,roughness:.92,metalness:.05}));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const grid = new THREE.GridHelper(100,50,0x3a6b4a,0x1e3a2a); grid.position.y=.02; scene.add(grid);
+const blockGeo=new THREE.BoxGeometry(.95,.95,.95), depotGeo=new THREE.BoxGeometry(1.6,1.2,1.6);
+const headGeo=new THREE.SphereGeometry(.22,8,6), bodyGeo=new THREE.CapsuleGeometry(.14,.55,4,8), limbGeo=new THREE.CapsuleGeometry(.06,.28,3,6);
+const materials={};
+function getMat(color,opts={}) {
+ const key=color+(opts.emissive||"")+(opts.metal||0);
+ if(!materials[key]) materials[key]=new THREE.MeshStandardMaterial({color,roughness:opts.roughness??.7,metalness:opts.metal??.1,emissive:opts.emissive||0x000000,emissiveIntensity:opts.emissive?.35:0});
+ return materials[key];
+}
+const BLOCKS=[
+["wood","Madeira","#a96b36","wood"],["oak","Carvalho","#70452d","wood"],["pine","Pinheiro","#b58a55","wood"],
+["stone","Pedra","#92999f","stone"],["granite","Granito","#777e8a","stone"],["brick","Tijolo","#b85b48","stone"],
+["iron","Ferro","#aebbc7","iron"],["steel","Aço","#687c91","iron"],["glass","Vidro","#65cce8","crystal"],
+["sand","Areia","#d6c18a","stone"],["earth","Terra","#805b3b","stone"],["grass","Grama","#4e9656","wood"],
+["leaves","Folhas","#397c47","wood"],["roof","Telhado","#526f99","wood"],["concrete","Concreto","#a5a5a5","stone"],
+["copper","Cobre","#bc7950","iron"],["gold","Ouro","#e7bd45","iron"],["crystal","Cristal","#a88ce8","crystal"],
+["light","Luminária","#f2e58a","crystal"],["reinforced","Metal reforçado","#52616d","iron"]
+].map(([id,name,color,material])=>({id,name,color,material}));
+const BLOCK=Object.fromEntries(BLOCKS.map(b=>[b.id,b]));
+const COLORS=["#f1b45e","#72c5ed","#80dfad","#d99cf2"];
+const freshMemory=()=>({sessions:0,totalExperiences:0,totalErrors:0,totalBuilt:0,totalResources:0,generation:1,discoveries:[],sharedQ:{gather:0,build:0,explore:0,share:0},history:[],bestEfficiency:0,lastEfficiency:0,repairs:0});
+let memory=freshMemory(), inventory={wood:0,iron:0,stone:0,crystal:0};
+let depots={wood:{x:-17,z:-17,amount:1000,color:"#a96b36"},iron:{x:-23,z:-17,amount:1000,color:"#aebbc7"},stone:{x:-17,z:-23,amount:1000,color:"#92999f"},crystal:{x:-23,z:-23,amount:1000,color:"#a88ce8"}};
+let built=[],pending=[],structures=[];
+let economy={food:100,coins:1000,treasury:500,production:0,sales:0,wages:0,taxes:0,foodPrice:2,woodPrice:3,lastPay:0};
+let government={president:0,mayor:1,policy:"Desenvolvimento comunitário",approval:70,publicBudget:500};
+let session={experiences:0,errors:0,built:0,resources:0};
+const founderInfo=[
+{name:"ALEX",role:"Presidente",intro:"Organiza a comunidade e toma decisões coletivas.",goal:"Criar uma comunidade próspera.",color:COLORS[0]},
+{name:"BRUNO",role:"Prefeito e construtor",intro:"Responsável pelas obras e infraestrutura.",goal:"Construir uma cidade organizada.",color:COLORS[1]},
+{name:"CAIO",role:"Agricultor-chefe",intro:"Produção de alimentos e abastecimento.",goal:"Garantir alimento para todos.",color:COLORS[2]},
+{name:"DAVI",role:"Comerciante-chefe",intro:"Mercado, negociações e recursos.",goal:"Desenvolver economia sustentável.",color:COLORS[3]}];
+const agents=founderInfo.map((f,i)=>({id:i,name:f.name,color:f.color,role:f.role,intro:f.intro,goalText:f.goal,x:-20+i*1.5,z:-20+i,y:0,state:"decide",action:"thinking",target:null,carrying:null,walk:0,timer:0,stuck:0,experiences:0,errors:0,skills:{wood:.2,iron:.2,stone:.2,crystal:.2,build:.2,explore:.2},q:{gather:0,build:0,explore:0,share:0},knowledge:{},goal:null,claimedKey:null,lastExchange:0,assistBonus:false,notice:"",mesh:null}));
+let helpers=agents.flatMap(parent=>[
+{id:parent.id*2,parentId:parent.id,role:"assistant",name:"Ajudante "+(parent.id*2+1),x:parent.x-1,z:parent.z+1,y:0,timer:0,color:"#8de5ff",mesh:null},
+{id:parent.id*2+1,parentId:parent.id,role:"inspector",name:"Inspetor "+(parent.id*2+2),x:parent.x+1,z:parent.z+1,y:0,timer:0,color:"#ffcf70",mesh:null}]);
+const JOBS=["farmer","builder","merchant","miner","woodcutter","guard","doctor","teacher","administrator","worker"];
+const JOB_NAMES={farmer:"Fazendeiro",builder:"Construtor",merchant:"Comerciante",miner:"Minerador",woodcutter:"Lenhador",guard:"Guarda",doctor:"Médico",teacher:"Professor",administrator:"Administrador",worker:"Trabalhador"};
+const residents=[];
+function createResidents(){residents.length=0;for(let i=0;i<88;i++){const job=JOBS[i%JOBS.length],angle=Math.random()*Math.PI*2,radius=5+Math.random()*18;residents.push({id:i+1,name:"Habitante "+String(i+1).padStart(2,"0"),job,x:Math.cos(angle)*radius,z:Math.sin(angle)*radius,y:0,target:null,state:"work",timer:Math.random()*5,walk:Math.random()*10,energy:70+Math.random()*30,hunger:Math.random()*25,happiness:65+Math.random()*30,coins:10+Math.random()*20,food:1+Math.floor(Math.random()*3),experience:0,age:18+Math.floor(Math.random()*40),mesh:null});}}
+createResidents();
+function population(){return agents.length+helpers.length+residents.length;}
+const structureTypes=[
+{name:"Prefeitura",type:"townhall",x:0,z:0,color:"#d7b36b",h:2.4},{name:"Fazenda Central",type:"farm",x:12,z:3,color:"#64a85b",h:1.6},
+{name:"Mercado",type:"market",x:5,z:12,color:"#d58a55",h:1.9},{name:"Depósito",type:"warehouse",x:-9,z:9,color:"#9aaab5",h:2},
+{name:"Escola",type:"school",x:-12,z:-5,color:"#75a7dc",h:1.8},{name:"Posto de Saúde",type:"clinic",x:10,z:-10,color:"#e9e9e9",h:1.7},
+{name:"Quartel",type:"guardhouse",x:-14,z:12,color:"#9b7c62",h:1.9},{name:"Moradia",type:"house",x:17,z:-7,color:"#b77b5b",h:1.6}];
+const blockMeshes=new Map(),structureMeshes=[],depotMeshes={};
+function createStickman(color,scale=1){const group=new THREE.Group(),body=new THREE.Mesh(bodyGeo,getMat(color)),skin=new THREE.Mesh(headGeo,getMat("#efc6a5")),dark=getMat("#17212e");body.position.y=.85*scale;body.scale.setScalar(scale);body.castShadow=true;group.add(body);skin.position.y=1.55*scale;skin.scale.setScalar(scale);skin.castShadow=true;group.add(skin);const legL=new THREE.Mesh(limbGeo,dark),legR=new THREE.Mesh(limbGeo,dark);legL.position.set(-.12*scale,.35*scale,0);legR.position.set(.12*scale,.35*scale,0);legL.scale.setScalar(scale);legR.scale.setScalar(scale);group.add(legL,legR);group.userData={legL,legR,body,head:skin};return group;}
+function createBlockMesh(id,x,y,z){const def=BLOCK[id]||BLOCK.wood,mat=getMat(def.color,{metal:def.material==="iron"||def.material==="crystal"?.4:.05}),mesh=new THREE.Mesh(blockGeo,mat);mesh.position.set(x,y+.475,z);mesh.castShadow=true;mesh.receiveShadow=true;if(id==="light"||id==="crystal"){mat.emissive=new THREE.Color(def.color);mat.emissiveIntensity=.45;}return mesh;}
+function createStructureMesh(s){const group=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(2.8,s.h,2.8),getMat(s.color,{roughness:.75}));base.position.y=s.h/2;base.castShadow=true;base.receiveShadow=true;group.add(base);const roof=new THREE.Mesh(new THREE.BoxGeometry(3.1,.25,3.1),getMat("#3a4a5e"));roof.position.y=s.h+.12;roof.castShadow=true;group.add(roof);group.position.set(s.x,0,s.z);return group;}
+function syncMeshes(){
+ for(const [type,d] of Object.entries(depots)){if(!depotMeshes[type]){const mesh=new THREE.Mesh(depotGeo,getMat(d.color,{metal:.2}));mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);depotMeshes[type]=mesh;}depotMeshes[type].position.set(d.x,.6,d.z);}
+ while(structureMeshes.length<structures.length){const m=createStructureMesh(structures[structureMeshes.length]);scene.add(m);structureMeshes.push(m);}
+ const activeKeys=new Set();let count=0;for(const b of built){if(count++>=900)break;activeKeys.add(b.key);if(!blockMeshes.has(b.key)){const m=createBlockMesh(b.id,b.x,b.y,b.z);scene.add(m);blockMeshes.set(b.key,m);}else{const m=blockMeshes.get(b.key);m.position.set(b.x,b.y+.475,b.z);m.visible=true;}}
+ for(const [key,m] of blockMeshes)if(!activeKeys.has(key))m.visible=false;
+ agents.forEach(a=>{if(!a.mesh){a.mesh=createStickman(a.color,1.05);scene.add(a.mesh);}a.mesh.position.set(a.x,0,a.z);const swing=Math.sin(a.walk)*.18;if(a.mesh.userData.legL){a.mesh.userData.legL.rotation.x=swing;a.mesh.userData.legR.rotation.x=-swing;}});
+ helpers.forEach(h=>{if(!h.mesh){h.mesh=createStickman(h.color,.78);scene.add(h.mesh);}h.mesh.position.set(h.x,0,h.z);});
+ const camX=controls.target.x,camZ=controls.target.z;
+ residents.forEach(r=>{const dist=Math.hypot(r.x-camX,r.z-camZ);if(dist<38){if(!r.mesh){const colors={farmer:"#75c86c",builder:"#e5a65f",merchant:"#e6c45d",miner:"#9da9b4",woodcutter:"#9b744f",guard:"#6689c5",doctor:"#e9e9e9",teacher:"#c99be8",administrator:"#68c9c2",worker:"#b4c0ca"};r.mesh=createStickman(colors[r.job]||"#aaa",.72);scene.add(r.mesh);}r.mesh.visible=true;r.mesh.position.set(r.x,0,r.z);const swing=Math.sin(r.walk)*.15;if(r.mesh.userData.legL){r.mesh.userData.legL.rotation.x=swing;r.mesh.userData.legR.rotation.x=-swing;}}else if(r.mesh)r.mesh.visible=false;});
+}
+function log(msg){$("log").innerHTML=String(msg).replace(/[<>]/g,"")+"<br>"+$("log").innerHTML;}
+const ACTIONS=["gather","build","explore","share"];
+function learn(a,action,reward,detail){const old=a.q[action]||0;a.q[action]=old+.18*(reward-old);memory.sharedQ[action]=(memory.sharedQ[action]||0)+.08*(reward-(memory.sharedQ[action]||0));a.experiences++;session.experiences++;memory.totalExperiences++;if(reward<0){a.errors++;session.errors++;memory.totalErrors++;}if(reward>.45&&detail)registerDiscovery(a,action,detail);const skill=action==="build"?"build":action==="explore"?"explore":"wood";a.skills[skill]=Math.min(1,(a.skills[skill]||.2)+Math.max(0,reward)*.008);}
+function registerDiscovery(a,action,detail){let d=memory.discoveries.find(x=>x.action===action&&x.detail===detail);if(d){d.tests++;d.confidence=Math.min(1,d.confidence+.04);}else memory.discoveries.push({action,detail,source:a.name,confidence:.52,tests:1,lastTest:Date.now()});memory.discoveries=memory.discoveries.slice(-150);a.knowledge[detail]=true;}
+function exchange(a,b){for(const action of ACTIONS){const av=a.q[action]||0,bv=b.q[action]||0,shared=(av+bv)/2;a.q[action]=av*.7+shared*.3;b.q[action]=bv*.7+shared*.3;}for(const d of memory.discoveries)if(d.confidence>=.6){a.knowledge[d.detail]=true;b.knowledge[d.detail]=true;}}
+function automaticExchange(){for(let i=0;i<agents.length;i++)for(let j=i+1;j<agents.length;j++){const a=agents[i],b=agents[j];if(Math.hypot(a.x-b.x,a.z-b.z)<2.5&&simTime-a.lastExchange>8&&simTime-b.lastExchange>8){exchange(a,b);a.lastExchange=b.lastExchange=simTime;}}}
+function nextKey(prefix="part"){return prefix+"_"+(++partCounter);}
+function createExpansion(){if(batchNumber>=22)return;const width=6+Math.floor(Math.random()*3),depth=6+Math.floor(Math.random()*3),floors=2+Math.floor(Math.random()*2),slot=batchNumber++,col=slot%5,row=Math.floor(slot/5),cx=-40+col*18,cz=-40+row*18;function add(x,y,z,id){if(x< -48||x>48||z< -48||z>48)return;const b=BLOCK[id];pending.push({key:nextKey(),x,y,z,id,color:b.color,material:b.material,claimedBy:null,batch:batchNumber});}for(let x=0;x<width;x++)for(let z=0;z<depth;z++)if(x===0||x===width-1||z===0||z===depth-1)add(cx+x,0,cz+z,"reinforced");for(let y=1;y<=floors;y++)for(let x=0;x<width;x++)for(let z=0;z<depth;z++){const edge=x===0||x===width-1||z===0||z===depth-1;if(!edge)continue;const door=y===1&&x===Math.floor(width/2)&&z===0,win=y>1&&(x+y)%3===0&&z===0;if(!door&&!win){const choices=["wood","brick","stone","glass","steel","oak","concrete"];add(cx+x,y,cz+z,choices[Math.floor(Math.random()*choices.length)]);}}for(let x=0;x<width;x++)for(let z=0;z<depth;z++)add(cx+x,floors+1,cz+z,(x+z)%4===0?"light":"roof");memory.generation++;log("Nova obra planejada: setor "+batchNumber+".");}
+function materialNeed(t){return Math.max(0,12-inventory[t])*.09;}
+function chooseAction(a){const shortage=materialNeed("wood")+materialNeed("iron")+materialNeed("stone")+materialNeed("crystal"),buildNeed=pending.length?.9:-.6,exploreNeed=pending.length===0?.9:.05,scores={gather:shortage+(a.q.gather||0)*.7+(memory.sharedQ.gather||0)*.4,build:buildNeed+(a.q.build||0)*.7+(memory.sharedQ.build||0)*.4,explore:exploreNeed+(a.q.explore||0)*.7+(memory.sharedQ.explore||0)*.4,share:(Math.random()<.5?.2:-.3)+(a.q.share||0)*.7};if(Math.random()<.08)return ACTIONS[Math.floor(Math.random()*ACTIONS.length)];return ACTIONS.slice().sort((x,y)=>scores[y]-scores[x])[0];}
+function route(a,x,z,state){a.target={x,z};a.state=state;a.stuck=0;}
+function claimPart(a){const p=pending.find(x=>!x.claimedBy&&inventory[x.material]>0);if(!p)return null;p.claimedBy=a.id;return p;}
+function releasePart(a){const p=pending.find(x=>x.key===a.claimedKey);if(p&&p.claimedBy===a.id)p.claimedBy=null;a.claimedKey=null;a.goal=null;}
+function decide(a){const action=chooseAction(a);a.action=action;if(action==="gather"){const types=["wood","iron","stone","crystal"].sort((x,y)=>materialNeed(y)-materialNeed(x)),type=types[0],d=depots[type];a.goal={type};route(a,d.x,d.z,"toResource");}else if(action==="build"){const p=claimPart(a);if(p){a.goal={key:p.key};a.claimedKey=p.key;route(a,p.x-.4,p.z+.4,"toBuild");}else explore(a);}else if(action==="explore")explore(a);else shareKnowledge(a);}
+// Colisão 2D no plano X/Z: estruturas, depósitos e blocos construídos ao nível do chão.
+const PERSON_RADIUS=.34;
+function circleHitsBox(x,z,r,cx,cz,hx,hz){const nx=Math.max(cx-hx,Math.min(x,cx+hx)),nz=Math.max(cz-hz,Math.min(z,cz+hz));return (x-nx)*(x-nx)+(z-nz)*(z-nz)<r*r;}
+function blockedAt(x,z,r=PERSON_RADIUS){if(x < -49+r || x > 49-r || z < -49+r || z > 49-r)return true;
+ for(const s of structures)if(circleHitsBox(x,z,r,s.x,s.z,1.58,1.58))return true;
+ for(const d of Object.values(depots))if(circleHitsBox(x,z,r,d.x,d.z,.88,.88))return true;
+ for(const b of built)if(b.y===0 && circleHitsBox(x,z,r,b.x,b.z,.49,.49))return true;
+ return false;}
+function moveWithCollision(entity,dx,dz,r=PERSON_RADIUS){const nx=entity.x+dx,nz=entity.z+dz;
+ if(!blockedAt(nx,nz,r)){entity.x=nx;entity.z=nz;return true;}
+ // Permite deslizar ao longo da parede sem atravessá-la.
+ let moved=false;if(!blockedAt(nx,entity.z,r)){entity.x=nx;moved=true;}
+ if(!blockedAt(entity.x,nz,r)){entity.z=nz;moved=true;}
+ return moved;}
+function moveAgent(a,dt){if(!a.target)return true;const dx=a.target.x-a.x,dz=a.target.z-a.z,dist=Math.hypot(dx,dz);if(dist<.22){if(!blockedAt(a.target.x,a.target.z)){a.x=a.target.x;a.z=a.target.z;a.target=null;return true;}a.target=null;return true;}const step=Math.min(dist,dt*1.35),mx=dx/dist*step,mz=dz/dist*step;moveWithCollision(a,mx,mz,.36);a.walk+=dt*9;return false;}
+function updateGather(a,dt){if(a.state==="toResource"){if(moveAgent(a,dt)){a.state="collect";a.timer=0;}}else if(a.state==="collect"){a.timer+=dt;if(a.timer>1.15){const type=a.goal?.type,d=depots[type];if(!d||d.amount<=0){learn(a,"gather",-.4,"depósito esgotado");a.state="decide";return;}const amount=Math.min(4,d.amount);d.amount-=amount;a.carrying={type,amount};route(a,-20,-20,"toDepot");}}else if(a.state==="toDepot"&&moveAgent(a,dt)){const c=a.carrying;if(c){inventory[c.type]+=c.amount;session.resources+=c.amount;memory.totalResources+=c.amount;learn(a,"gather",.65,"coleta e entrega de "+c.type);}a.carrying=null;a.goal=null;a.state="decide";}}
+function updateBuild(a,dt){if(a.state==="toBuild"){const p=pending.find(x=>x.key===a.claimedKey);if(!p){releasePart(a);a.state="decide";return;}if(moveAgent(a,dt)){if(inventory[p.material]>0){inventory[p.material]--;a.state="place";a.timer=0;}else{releasePart(a);learn(a,"build",-.2,"faltou material");a.state="decide";}}}else if(a.state==="place"){a.timer+=dt;if(a.timer>(a.assistBonus?.4:.65)){const p=pending.find(x=>x.key===a.claimedKey);if(p){built.push({...p,claimedBy:null,builder:a.name});pending=pending.filter(x=>x.key!==p.key);session.built++;memory.totalBuilt++;learn(a,"build",1,"construção da peça "+p.id);}a.claimedKey=null;a.goal=null;a.state="decide";}}}
+function explore(a){const angle=Math.random()*Math.PI*2,dist=4+Math.random()*8;route(a,Math.max(-47,Math.min(47,a.x+Math.cos(angle)*dist)),Math.max(-47,Math.min(47,a.z+Math.sin(angle)*dist)),"exploring");a.goal={explore:true};}
+function updateExplore(a,dt){if(moveAgent(a,dt)){learn(a,"explore",.5,"exploração de nova região");a.goal=null;a.state="decide";}}
+function shareKnowledge(a){const near=agents.filter(b=>b!==a&&Math.hypot(a.x-b.x,a.z-b.z)<7);if(!near.length){a.state="decide";learn(a,"share",-.1,"nenhum companheiro próximo");return;}near.forEach(b=>exchange(a,b));learn(a,"share",.5,"compartilhamento realizado");a.state="decide";}
+function updateAgent(a,dt){if(a.state==="decide"){decide(a);return;}if(["toResource","collect","toDepot"].includes(a.state)){updateGather(a,dt);return;}if(["toBuild","place"].includes(a.state)){updateBuild(a,dt);return;}if(a.state==="exploring")updateExplore(a,dt);}
+function inspectConstruction(parent,inspector){for(let i=0;i<Math.min(built.length,35);i++){const index=(Math.floor(simTime*3)+i)%Math.max(1,built.length),b=built[index];if(!b)continue;const def=BLOCK[b.id],wrong=!def||def.material!==b.material||def.color!==b.color,outside=b.x< -50||b.x>50||b.z< -50||b.z>50||b.y<0||b.y>18;if(wrong||outside){removeFaultyBlock(index,parent,inspector,{wrong,outside});return;}}}
+function removeFaultyBlock(index,parent,inspector,errors){const block=built[index];if(!block)return;built.splice(index,1);if(block.material&&inventory[block.material]!==undefined)inventory[block.material]++;const responsible=agents.find(a=>a.name===block.builder)||parent,reason=errors.outside?"posição fora do limite":"material incompatível",repair={...block,key:nextKey("repair"),claimedBy:null,repair:true};if(!pending.some(p=>p.x===repair.x&&p.y===repair.y&&p.z===repair.z))pending.push(repair);responsible.state="decide";responsible.goal=null;responsible.target=null;responsible.claimedKey=null;responsible.notice="Reparo: "+reason;memory.repairs++;learn(responsible,"build",-1,"erro corrigido: "+reason);log(inspector.name+" identificou falha. Reparo enviado.");}
+function updateHelpers(dt){for(const h of helpers){const p=agents[h.parentId];if(!p)continue;const offset=h.role==="assistant"?-1:1,tx=p.x+offset,tz=p.z+1,dx=tx-h.x,dz=tz-h.z,dist=Math.hypot(dx,dz);if(dist>.45){const step=Math.min(dist,dt*1.85);moveWithCollision(h,dx/dist*step,dz/dist*step,.30);}h.timer+=dt;if(h.role==="assistant")p.assistBonus=Math.hypot(h.x-p.x,h.z-p.z)<2.2&&p.state==="place";if(h.role==="inspector"&&h.timer>=2){h.timer=0;inspectConstruction(p,h);}}}
+function updateEconomy(dt){economy.production=0;for(const r of residents)if(r.job==="farmer"){r.timer+=dt;if(r.timer>5){r.timer=0;economy.food++;economy.production++;r.experience++;}}economy._consume=(economy._consume||0)+dt;if(economy._consume>=8){economy._consume=0;const demand=population(),consumed=Math.min(economy.food,demand);economy.food-=consumed;if(consumed<demand)residents.forEach(r=>{r.hunger=Math.min(100,r.hunger+8);r.happiness=Math.max(5,r.happiness-2);});else residents.forEach(r=>{r.hunger=Math.max(0,r.hunger-5);r.happiness=Math.min(100,r.happiness+.3);});}economy.lastPay+=dt;if(economy.lastPay>=30){economy.lastPay=0;let paid=0;for(const r of residents){if(economy.coins>=2){economy.coins-=2;r.coins+=2;paid+=2;}}economy.wages+=paid;const tax=Math.min(economy.coins,Math.floor(economy.coins*.02));economy.coins-=tax;economy.treasury+=tax;economy.taxes+=tax;}}
+function updateResidents(dt){for(const r of residents){r.timer+=dt;r.energy=Math.max(10,r.energy-dt*.025);r.walk+=dt*3;if(r.timer>4){r.timer=0;const angle=Math.random()*Math.PI*2,distance=2+Math.random()*5;r.target={x:Math.max(-47,Math.min(47,r.x+Math.cos(angle)*distance)),z:Math.max(-47,Math.min(47,r.z+Math.sin(angle)*distance))};}if(r.target){const dx=r.target.x-r.x,dz=r.target.z-r.z,dist=Math.hypot(dx,dz);if(dist<.2)r.target=null;else{const step=Math.min(dist,dt*(r.job==="builder"?.9:.65));moveWithCollision(r,dx/dist*step,dz/dist*step,.27);}}}}
+function addStructure(type){const def=structureTypes.find(s=>s.type===type);if(!def||structures.some(s=>s.type===type))return;structures.push({...def,builtAt:simTime});log("Nova estrutura comunitária: "+def.name+".");}
+function communityProgress(){if(structures.length===0)["townhall","farm","market","warehouse","school","clinic","guardhouse","house"].forEach(addStructure);}
+function marketTransaction(){const buyers=residents.filter(r=>r.job==="merchant"&&r.coins>=economy.foodPrice);if(!buyers.length){log("Mercado aguardando comerciantes com moedas.");return;}const buyer=buyers[Math.floor(Math.random()*buyers.length)],amount=Math.min(3,economy.food);if(amount<=0){log("Mercado sem alimentos.");return;}economy.food-=amount;buyer.coins-=amount*economy.foodPrice;economy.coins+=amount*economy.foodPrice;economy.sales+=amount;log("Mercado vendeu "+amount+" alimentos.");}
+function payPublicProject(){if(economy.treasury<50){log("Tesouro insuficiente.");return;}economy.treasury-=50;government.publicBudget+=50;log("Prefeitura destinou 50 moedas ao orçamento público.");}
+function governmentDecision(policy){const names={farm:"Agricultura e segurança alimentar",housing:"Moradias e infraestrutura",market:"Comércio e desenvolvimento econômico",public:"Saúde, educação e serviços públicos"};government.policy=names[policy];government.approval=Math.min(100,government.approval+2);if(policy==="farm")economy.foodPrice=Math.max(1,economy.foodPrice-1);else if(policy==="market")economy.woodPrice=Math.max(2,economy.woodPrice-1);else if(policy==="housing")addStructure("house");else if(policy==="public")addStructure("clinic");log("Governo aprovou política: "+names[policy]+".");}
+function countJobs(){const counts={};residents.forEach(r=>counts[r.job]=(counts[r.job]||0)+1);return counts;}
+function averageHappiness(){return Math.round(residents.reduce((s,r)=>s+r.happiness,0)/Math.max(1,residents.length));}
+function updateUI(){const jobs=countJobs();$("population").textContent=population();$("happiness").textContent=averageHappiness();$("structures").textContent=structures.length+batchNumber;$("blocks").textContent=built.length;$("experiences").textContent=memory.totalExperiences;$("errors").textContent=memory.totalErrors;$("wood").textContent=inventory.wood;$("stone").textContent=inventory.stone;$("iron").textContent=inventory.iron;$("crystal").textContent=inventory.crystal;$("food").textContent=Math.floor(economy.food);$("coins").textContent=Math.floor(economy.coins);$("treasury").textContent=Math.floor(economy.treasury);$("repairs").textContent=memory.repairs;$("production").textContent=Math.floor(economy.production);$("sales").textContent=economy.sales;$("wages").textContent=economy.wages;$("taxes").textContent=economy.taxes;$("foodPrice").textContent=economy.foodPrice;$("woodPrice").textContent=economy.woodPrice;$("president").textContent=founderInfo[government.president].name;$("mayor").textContent=founderInfo[government.mayor].name;$("policy").textContent=government.policy;$("approval").textContent=government.approval;$("budget").textContent=government.publicBudget;$("generation").textContent=memory.generation;$("memoryExp").textContent=memory.totalExperiences;$("knowledge").textContent=memory.discoveries.length;$("shared").textContent=agents.reduce((s,a)=>s+Object.keys(a.knowledge).length,0);$("efficiency").textContent=(session.built/Math.max(1,(Date.now()-sessionStarted)/60000)).toFixed(2);$("jobs").textContent=Object.entries(jobs).map(([job,n])=>JOB_NAMES[job]+": "+n).join(" | ");$("team").innerHTML=agents.map(a=>'<div class="worker"><b style="color:'+a.color+'">'+a.name+'</b><br>'+a.role+'<br>'+a.intro+'<br>Objetivo: '+a.goalText+'<br>Ação: '+a.action+' | XP: '+a.experiences+(a.notice?'<br>'+a.notice:"")+'</div>').join("");$("phase").textContent=paused?"PAUSADO":"CIVILIZAÇÃO 3D ATIVA";$("status").textContent=population()+" habitantes | "+structures.length+" estruturas | "+pending.length+" peças pendentes | "+built.length+" blocos";}
+// Ponte segura com o Cloudflare: o segredo permanece no Worker stickman-ia.
+const CLOUD_API="https://stickman-ia.geovanesouel999.workers.dev";
+let cloudAutoSync=false,cloudSyncBusy=false;
+function cloudMessage(status,detail){$("cloudStatus").textContent=status;if(detail!==undefined)$("cloudDetail").textContent=detail;}
+async function cloudRequest(path,options={}){
+ const headers={...(options.headers||{})};
+ if(options.body!==undefined)headers["Content-Type"]="application/json";
+ const response=await fetch(CLOUD_API+path,{...options,headers,cache:"no-store"});
+ let data;try{data=await response.json();}catch{throw new Error("Resposta inválida do servidor (HTTP "+response.status+")");}
+ if(!response.ok||data.ok===false)throw new Error(data.error||("HTTP "+response.status));
+ return data;
+}
+function cloudBrainRecords(){
+ const records=[];
+ agents.forEach(a=>records.push({id:"founder-"+a.id,kind:"founder",brain:{name:a.name,role:a.role,experience:a.experiences||0,errors:a.errors||0,skills:a.skills||{},q:a.q||{},knowledge:a.knowledge||{},goalText:a.goalText,state:a.state,action:a.action}}));
+ helpers.forEach(h=>records.push({id:"helper-"+h.parentId+"-"+h.id,kind:"helper",brain:{name:h.name,role:h.role,parentId:h.parentId,experience:h.experience||0,timer:h.timer||0,notice:h.notice||""}}));
+ residents.forEach(r=>records.push({id:"resident-"+r.id,kind:"resident",brain:{name:r.name,job:r.job,experience:r.experience||0,energy:r.energy,hunger:r.hunger,happiness:r.happiness,age:r.age,coins:r.coins,food:r.food}}));
+ return records;
+}
+function applyCloudBrains(records){
+ const founders=new Map(agents.map(a=>["founder-"+a.id,a]));
+ const helperMap=new Map(helpers.map(h=>["helper-"+h.parentId+"-"+h.id,h]));
+ const residentMap=new Map(residents.map(r=>["resident-"+r.id,r]));
+ let applied=0;
+ for(const item of records||[]){const b=item.brain||{};let target=null;
+  if(item.kind==="founder")target=founders.get(item.id);
+  else if(item.kind==="helper")target=helperMap.get(item.id);
+  else if(item.kind==="resident")target=residentMap.get(item.id);
+  if(!target)continue;
+  if(item.kind==="founder"){
+   if(b.skills&&typeof b.skills==="object")target.skills={...target.skills,...b.skills};
+   if(b.q&&typeof b.q==="object")target.q={...target.q,...b.q};
+   if(b.knowledge&&typeof b.knowledge==="object")target.knowledge={...target.knowledge,...b.knowledge};
+   if(Number.isFinite(Number(b.experience)))target.experiences=Number(b.experience);
+   if(Number.isFinite(Number(b.errors)))target.errors=Number(b.errors);
+  }else if(item.kind==="helper"){
+   if(Number.isFinite(Number(b.experience)))target.experience=Number(b.experience);
+   if(typeof b.notice==="string")target.notice=b.notice;
+  }else{
+   for(const key of ["energy","hunger","happiness","age","coins","food","experience"]){if(Number.isFinite(Number(b[key])))target[key]=Number(b[key]);}
+   if(typeof b.job==="string"&&JOBS.includes(b.job))target.job=b.job;
+  }
+  applied++;
+ }
+ return applied;
+}
+window.testCloudConnection=async()=>{
+ cloudMessage("Testando a ponte Cloudflare...");
+ try{const data=await cloudRequest("/health");cloudMessage("Conexão confirmada: "+data.service,"Worker de entrada ativo. Próximo passo: testar leitura e gravação dos 100 habitantes no D1.");log("Cloudflare: conexão básica confirmada.");}
+ catch(error){cloudMessage("Falha no teste: "+error.message,"A ponte não foi confirmada. A simulação e o salvamento local continuam funcionando.");log("Cloudflare: teste de conexão falhou.");}
+};
+window.saveBrainsToCloud=async(silent=false)=>{
+ if(cloudSyncBusy)return;cloudSyncBusy=true;
+ if(!silent)cloudMessage("Enviando os dados dos 100 habitantes para a nuvem...");
+ try{const payload=cloudBrainRecords();const result=await cloudRequest("/v1/brains",{method:"PUT",body:JSON.stringify({brains:payload})});
+  cloudAutoSync=true;cloudMessage("Memória sincronizada: "+result.saved+" habitantes salvos no D1.","Salvamento automático na nuvem ativado a cada 60 segundos. O salvamento local continua ativo.");
+  if(!silent)log("Cloudflare: "+result.saved+" cérebros sincronizados.");
+ }catch(error){if(!silent){cloudMessage("Não foi possível salvar na nuvem: "+error.message,"Seus dados locais não foram apagados. Verifique a conexão e tente novamente.");log("Cloudflare: gravação na nuvem falhou.");}}
+ finally{cloudSyncBusy=false;}
+};
+window.loadBrainsFromCloud=async()=>{
+ if(cloudSyncBusy)return;cloudSyncBusy=true;cloudMessage("Carregando memória dos habitantes da nuvem...");
+ try{const result=await cloudRequest("/v1/brains");const applied=applyCloudBrains(result.brains);saveNow();cloudMessage("Memória recebida: "+applied+" habitantes atualizados.","A memória remota foi aplicada aos perfis individuais. O mundo 3D e a economia local foram preservados.");log("Cloudflare: memória de "+applied+" habitantes carregada.");}
+ catch(error){cloudMessage("Não foi possível carregar a nuvem: "+error.message,"Os dados locais permanecem intactos. Verifique a conexão e tente novamente.");log("Cloudflare: leitura da nuvem falhou.");}
+ finally{cloudSyncBusy=false;}
+};
+window.askCloudAI=async()=>{
+ const a=agents[0];if(!a)return;const out=$("cloudThought");out.textContent="Consultando a IA do Cloudflare para o fundador ALEX...";
+ try{const result=await cloudRequest("/v1/think/founder-0",{method:"POST",body:JSON.stringify({kind:"founder",profile:{name:a.name,role:a.role},brain:{q:a.q,skills:a.skills,knowledge:a.knowledge,experience:a.experiences,errors:a.errors},situation:{population:population(),pendingBlocks:pending.length,builtBlocks:built.length,inventory,economy:{food:economy.food,coins:economy.coins},happiness:averageHappiness()}})});
+  const t=result.thought||{};out.textContent="Sugestão da IA para ALEX: "+(t.intent||"-")+" | prioridade "+Math.round((Number(t.priority)||0)*100)+"% — "+(t.reason||"")+" Proposta: "+(t.proposal||"");
+  log("IA remota consultada para ALEX: "+(t.intent||"sem intenção"));
+ }catch(error){out.textContent="A IA remota não respondeu: "+error.message+". A autonomia local continua funcionando.";log("Cloudflare AI: consulta falhou.");}
+};
+window.zoomCam=f=>{camera.position.multiplyScalar(f);controls.update();};
+window.toggleFollow=()=>{follow=!follow;};
+window.centerCamera=()=>{if(agents[0]){controls.target.set(agents[0].x,0,agents[0].z);camera.position.set(agents[0].x+28,26,agents[0].z+32);controls.update();follow=true;}};
+window.togglePause=()=>{paused=!paused;};
+window.toggleShadows=()=>{shadowsEnabled=!shadowsEnabled;renderer.shadowMap.enabled=shadowsEnabled;sun.castShadow=shadowsEnabled;log(shadowsEnabled?"Sombras ativadas.":"Sombras desativadas (mais FPS).");};
+window.showTab=tab=>{currentTab=tab;["overview","people","economy","government","memory"].forEach(id=>$(id).hidden=id!==tab);};
+window.marketTransaction=marketTransaction;window.payPublicProject=payPublicProject;window.governmentDecision=governmentDecision;
+function safeParse(v){try{return JSON.parse(v);}catch(e){return null;}}
+function saveNow(){try{const world={inventory,depots,agents:agents.map(a=>{const{mesh,...rest}=a;return rest;}),helpers:helpers.map(h=>{const{mesh,...rest}=h;return rest;}),residents:residents.map(r=>{const{mesh,...rest}=r;return rest;}),pending,built,structures,batchNumber,partCounter,simTime,economy,government,session,worldVersion:2};localStorage.setItem(SAVE_KEY,JSON.stringify(memory));localStorage.setItem(WORLD_KEY,JSON.stringify(world));$("status").textContent="Comunidade e memória salvas.";}catch(e){$("status").textContent="Erro ao salvar: "+e.message;log("Armazenamento cheio ou indisponível.");}}
+window.saveNow=saveNow;
+function loadMemory(){const d=safeParse(localStorage.getItem(SAVE_KEY));if(d)memory={...freshMemory(),...d};}
+function loadWorld(){const d=safeParse(localStorage.getItem(WORLD_KEY));if(!d)return false;try{Object.assign(inventory,d.inventory||{});Object.assign(depots,d.depots||{});Object.assign(economy,d.economy||{});Object.assign(government,d.government||{});Object.assign(session,d.session||{});pending=Array.isArray(d.pending)?d.pending:[];built=Array.isArray(d.built)?d.built:[];structures=Array.isArray(d.structures)?d.structures:[];batchNumber=d.batchNumber||0;partCounter=d.partCounter||0;simTime=d.simTime||0;if(Array.isArray(d.agents))d.agents.forEach((v,i)=>agents[i]&&Object.assign(agents[i],v));if(Array.isArray(d.helpers))d.helpers.forEach((v,i)=>helpers[i]&&Object.assign(helpers[i],v));if(Array.isArray(d.residents)&&d.residents.length){residents.length=0;d.residents.forEach(r=>residents.push(r));}return true;}catch(e){console.error(e);return false;}}
+window.newWorld=()=>{if(!confirm("Criar nova civilização? O aprendizado será mantido, mas o mundo atual será apagado."))return;for(const m of blockMeshes.values())scene.remove(m);blockMeshes.clear();structureMeshes.forEach(m=>scene.remove(m));structureMeshes.length=0;built=[];pending=[];structures=[];batchNumber=0;partCounter=0;simTime=0;inventory={wood:0,iron:0,stone:0,crystal:0};depots={wood:{x:-17,z:-17,amount:1000,color:"#a96b36"},iron:{x:-23,z:-17,amount:1000,color:"#aebbc7"},stone:{x:-17,z:-23,amount:1000,color:"#92999f"},crystal:{x:-23,z:-23,amount:1000,color:"#a88ce8"}};economy={food:100,coins:1000,treasury:500,production:0,sales:0,wages:0,taxes:0,foodPrice:2,woodPrice:3,lastPay:0};agents.forEach((a,i)=>{a.x=-20+i*1.5;a.z=-20+i;a.state="decide";a.action="thinking";a.target=null;a.carrying=null;a.goal=null;a.claimedKey=null;a.notice="";});createResidents();helpers.forEach(h=>{const p=agents[h.parentId];h.x=p.x+(h.role==="assistant"?-1:1);h.z=p.z+1;});communityProgress();createExpansion();saveNow();log("Nova civilização 3D criada.");};
+window.resetLearning=()=>{if(!confirm("Apagar o aprendizado acumulado?"))return;memory=freshMemory();agents.forEach(a=>{a.q={gather:0,build:0,explore:0,share:0};a.knowledge={};a.experiences=0;a.errors=0;});saveNow();log("Aprendizado reiniciado.");};
+function update(dt){simTime+=dt;if(pending.length<7&&simTime>10&&batchNumber<22){createExpansion();simTime=0;}agents.forEach(a=>updateAgent(a,dt));updateHelpers(dt);automaticExchange();updateResidents(dt);updateEconomy(dt);if(follow&&agents[0])controls.target.lerp(new THREE.Vector3(agents[0].x,0,agents[0].z),Math.min(1,dt*2.2));updateUI();if(Date.now()-lastSave>9000){saveNow();lastSave=Date.now();}}
+let lastTime=0;
+function frame(time){requestAnimationFrame(frame);if(!lastTime)lastTime=time;const dt=Math.min((time-lastTime)/1000,.05);lastTime=time;if(!paused)update(dt);syncMeshes();controls.update();renderer.render(scene,camera);}
+function onResize(){const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+window.addEventListener("resize",onResize);
+try{loadMemory();const recovered=loadWorld();if(!recovered){communityProgress();createExpansion();log("Primeira comunidade 3D criada com 100 habitantes.");}else{communityProgress();log("Civilização 3D, economia e memória recuperados.");}memory.sessions++;sessionStarted=Date.now();updateUI();window.centerCamera();requestAnimationFrame(frame);setInterval(saveNow,10000);setInterval(()=>{if(cloudAutoSync)saveBrainsToCloud(true);},60000);addEventListener("pagehide",()=>{saveNow();if(cloudAutoSync)saveBrainsToCloud(true);});}catch(error){$("status").textContent="ERRO: "+error.message;log(error.message);console.error(error);}
+</script>
+</body>
+</html>
