@@ -1,5 +1,8 @@
 # SANMAEL
 
+**Site publicado:** https://sanmael.pages.dev  
+A interface é hospedada no Cloudflare Pages; a inferência continua local no aparelho e exige o llama.cpp iniciado no Termux.
+
 Assistente local-first, independente da SIEL, com memória local e modelo aberto.
 
 ## Modelo integrado
