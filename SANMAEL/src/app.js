@@ -9,7 +9,6 @@ const promptEl = $("#prompt");
 const engineStatus = $("#engineStatus");
 const sendButton = form.querySelector("button[type=submit]");
 let sessionMessages = [];
-let modelReady = false;
 
 function render(items = (getSettings().rememberConversation ? getMessages() : sessionMessages)) {
   messagesEl.replaceChildren();
@@ -30,7 +29,6 @@ function render(items = (getSettings().rememberConversation ? getMessages() : se
 }
 
 function showStatus(ready, label) {
-  modelReady = ready;
   engineStatus.textContent = label;
   engineStatus.classList.toggle("ready", ready);
   $("#engineNotice").textContent = ready
