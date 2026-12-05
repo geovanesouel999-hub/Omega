@@ -1,50 +1,52 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10131b">
-  <meta name="description" content="SANMAEL — assistente local com memória sob controle do usuário.">
-  <title>SANMAEL</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b0e14;--panel:#141a24;--line:#273244;--text:#edf2fa;--muted:#9aa8bb;--accent:#8b9cff}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
-    main{width:min(900px,100%);margin:auto;padding:20px;display:flex;flex-direction:column;min-height:100vh;gap:14px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:1.35rem;margin:0;letter-spacing:.08em}
-    .sub,.hint{color:var(--muted);font-size:.88rem}.status{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:.78rem;color:#ffd58a}
-    .status.ready{color:#9de5b2;border-color:#326448}
-    #messages{flex:1;min-height:45vh;max-height:65vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
-    .msg{padding:11px 13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-    .user{background:#26334a;margin-left:8%}.assistant{background:#1b2431;margin-right:8%}.system{color:var(--muted);font-size:.86rem}
-    form{display:flex;gap:8px}textarea{flex:1;resize:vertical;min-height:52px;max-height:160px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font:inherit}
-    button{border:1px solid var(--line);border-radius:10px;background:#26334a;color:var(--text);padding:10px 14px;font:inherit;cursor:pointer}
-    button.primary{background:var(--accent);color:#10131b;border:0;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
-    .tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:.85rem}.notice{border:1px solid #326448;background:#15251d;color:#bde8ca;padding:10px 12px;border-radius:12px;font-size:.88rem}
-    @media(max-width:520px){main{padding:12px}form{flex-direction:column}button.primary{min-height:48px}#messages{max-height:none}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<meta name="description" content="SANMAEL — inteligência local, memória sob seu controle e modelo de pesos abertos.">
+<title>SANMAEL — IA local</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#101827;--panel2:#131f31;--line:#25344b;--text:#edf3ff;--muted:#91a0b8;--accent:#9bb4ff;--accent2:#b8c9ff;--good:#7ed9a5;--warn:#f2c879;--danger:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#1b2a49 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,textarea,input,select{font:inherit}button{cursor:pointer}
+.shell{width:min(1180px,100%);min-height:100vh;margin:auto;padding:22px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}
+.sidebar,.workspace{background:rgba(16,24,39,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px #0003}
+.sidebar{padding:22px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#c6d4ff,#627fc8);display:grid;place-items:center;color:#0b1220;font-size:21px;font-weight:900;box-shadow:0 6px 24px #8da8ff30}.brand h1{font-size:19px;letter-spacing:.16em;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.section-label{font-size:10px;letter-spacing:.16em;color:#71819b;font-weight:800;text-transform:uppercase;margin:0 0 9px}.status-card{border:1px solid var(--line);background:#0c1422;border-radius:15px;padding:13px}.status-line{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 12px currentColor}.dot.ready{background:var(--good)}.status-card p{margin:8px 0 0;color:var(--muted);font-size:12px}
+.setting{padding:12px 0;border-bottom:1px solid #202d40}.setting:last-child{border:0}.setting strong{display:block;font-size:13px}.setting small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.toggle{accent-color:#9bb4ff;width:18px;height:18px}.select{width:100%;margin-top:9px;background:#0b1422;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px}
+.sidebar-actions{display:grid;gap:8px}.ghost{background:#121e30;border:1px solid var(--line);color:#c8d5eb;border-radius:11px;padding:10px 12px;font-size:12px;text-align:left}.ghost:hover{border-color:#6078a6;background:#17263c}.footnote{margin-top:auto;color:#687993;font-size:11px}
+.workspace{min-height:calc(100vh - 44px);display:flex;flex-direction:column;overflow:hidden}.topbar{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px}.topbar h2{font-size:16px;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:3px 0 0}.privacy{font-size:11px;border:1px solid #31513f;color:#a5e5bb;background:#11231c;border-radius:999px;padding:6px 10px;white-space:nowrap}
+.welcome{padding:34px 26px 18px;max-width:780px}.eyebrow{color:#a8bbf2;font-size:11px;letter-spacing:.17em;font-weight:800;text-transform:uppercase}.welcome h3{font-size:clamp(25px,4vw,38px);line-height:1.13;letter-spacing:-.04em;margin:10px 0}.welcome p{color:var(--muted);max-width:620px;margin:0;font-size:14px}
+#messages{flex:1;min-height:260px;max-height:calc(100vh - 350px);overflow:auto;padding:8px 26px 22px;display:flex;flex-direction:column;gap:10px}.msg{max-width:min(82%,720px);padding:12px 15px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.user{align-self:flex-end;background:#253858;border:1px solid #354d75}.assistant{align-self:flex-start;background:#172337;border:1px solid #273a55}.system{align-self:center;max-width:100%;font-size:12px;color:var(--muted);background:transparent;text-align:center;padding:8px}
+.composer-wrap{padding:16px 24px 22px;border-top:1px solid var(--line);background:#0e1725}.composer{display:flex;gap:10px;align-items:flex-end;background:#0a1220;border:1px solid #30415b;border-radius:16px;padding:9px}.composer:focus-within{border-color:#7f98d5;box-shadow:0 0 0 3px #7f98d51a}textarea{flex:1;resize:vertical;min-height:46px;max-height:150px;background:transparent;border:0;outline:0;color:var(--text);padding:10px 8px;font:inherit}textarea::placeholder{color:#71819a}.send{border:0;border-radius:11px;background:linear-gradient(135deg,#c2d0ff,#8ca8f5);color:#0b1323;font-weight:800;padding:11px 18px;min-width:88px}.send:disabled{opacity:.45;cursor:not-allowed}.composer-hint{display:flex;justify-content:space-between;gap:12px;color:#6f809a;font-size:10px;margin:9px 4px 0}
+@media(max-width:800px){.shell{grid-template-columns:1fr;padding:10px;gap:10px}.sidebar{padding:15px;gap:14px}.sidebar .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.footnote{display:none}.workspace{min-height:72vh}.topbar{padding:16px}.welcome{padding:25px 18px 12px}#messages{padding:8px 16px 18px;max-height:52vh}.composer-wrap{padding:12px}.msg{max-width:92%}}
+@media(max-width:460px){.sidebar .settings-grid{grid-template-columns:1fr}.privacy{display:none}.composer{align-items:stretch}.send{min-width:72px;padding:9px}.composer-hint span:last-child{display:none}}
+</style>
 </head>
 <body>
-<main>
-  <header>
-    <div><h1>SANMAEL</h1><div class="sub">Qwen3 0.6B • llama.cpp • execução local</div></div>
-    <span class="status" id="engineStatus">Verificando motor…</span>
-  </header>
-  <div class="notice" id="engineNotice" role="status">Verificando se o motor local está ativo em 127.0.0.1:8080.</div>
-  <section id="messages" aria-live="polite" aria-label="Conversa">
-    <div class="msg system">Aguardando o motor local. Depois de iniciar o llama-server, esta conversa funcionará sem API remota.</div>
-  </section>
-  <form id="chatForm">
-    <textarea id="prompt" placeholder="Escreva uma mensagem…" aria-label="Mensagem" required></textarea>
-    <button class="primary" type="submit">Enviar</button>
-  </form>
-  <div class="tools">
-    <button id="exportBtn" type="button">Exportar memória</button>
-    <button id="importBtn" type="button">Importar memória</button>
-    <button id="clearBtn" type="button">Limpar conversa</button>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="mark">S</div><div><h1>SANMAEL</h1><p>Inteligência independente</p></div></div>
+  <section><p class="section-label">Motor de linguagem</p><div class="status-card"><div class="status-line"><span class="dot" id="statusDot"></span><span id="engineStatus">Verificando modelo local</span></div><p id="engineNotice">Conexão exclusiva com o motor no próprio aparelho.</p></div></section>
+  <section><p class="section-label">Preferências locais</p><div class="settings-grid">
+    <div class="setting"><div class="toggle-row"><div><strong>Memória da conversa</strong><small>Salvar neste navegador</small></div><input class="toggle" id="memoryToggle" type="checkbox" checked aria-label="Ativar memória local"></div></div>
+    <div class="setting"><strong>Autonomia</strong><small>Defina o nível de iniciativa</small><select class="select" id="autonomySelect"><option value="manual">Manual</option><option value="confirm">Confirmar ações</option><option value="restricted">Restrita</option></select></div>
+  </div></section>
+  <section><p class="section-label">Dados e conversa</p><div class="sidebar-actions">
+    <button class="ghost" id="exportBtn">↓ &nbsp; Exportar memória</button>
+    <button class="ghost" id="importBtn">↑ &nbsp; Importar memória</button>
+    <button class="ghost" id="clearBtn">⌫ &nbsp; Limpar conversa</button>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-  </div>
-  <p class="hint">As mensagens e a inferência ficam no aparelho. O primeiro download do modelo exige internet; depois o modelo pode funcionar offline.</p>
+  </div></section>
+  <p class="footnote">SANMAEL · versão inicial<br>Pesos abertos · execução local · R$ 0,00</p>
+</aside>
+<main class="workspace">
+  <header class="topbar"><div><h2>Área de conversa</h2><p>Qwen3 0.6B · GGUF Q4_0 · llama.cpp</p></div><span class="privacy">● Processamento local</span></header>
+  <section class="welcome"><span class="eyebrow">Seu espaço privado</span><h3>Uma inteligência que<br>fica sob seu controle.</h3><p>Converse com o modelo aberto instalado no aparelho. Seu histórico permanece no armazenamento local e pode ser exportado ou apagado quando quiser.</p></section>
+  <section id="messages" aria-live="polite" aria-label="Conversa"><div class="msg system">Inicie o motor local para começar. O site não envia mensagens para APIs externas.</div></section>
+  <div class="composer-wrap"><form id="chatForm" class="composer"><textarea id="prompt" placeholder="Escreva sua mensagem para o SANMAEL…" aria-label="Mensagem" required rows="1"></textarea><button class="send" type="submit">Enviar ↑</button></form><div class="composer-hint"><span>Enter para enviar · Shift + Enter para nova linha</span><span>Modelo local · Sem API remota</span></div></div>
 </main>
+</div>
 <script type="module" src="./src/app.js"></script>
-</body>
-</html>
+</body></html>
