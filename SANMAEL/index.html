@@ -12,25 +12,26 @@
     main{width:min(900px,100%);margin:auto;padding:20px;display:flex;flex-direction:column;min-height:100vh;gap:14px}
     header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:1.35rem;margin:0;letter-spacing:.08em}
     .sub,.hint{color:var(--muted);font-size:.88rem}.status{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:.78rem;color:#ffd58a}
+    .status.ready{color:#9de5b2;border-color:#326448}
     #messages{flex:1;min-height:45vh;max-height:65vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
     .msg{padding:11px 13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
     .user{background:#26334a;margin-left:8%}.assistant{background:#1b2431;margin-right:8%}.system{color:var(--muted);font-size:.86rem}
     form{display:flex;gap:8px}textarea{flex:1;resize:vertical;min-height:52px;max-height:160px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font:inherit}
     button{border:1px solid var(--line);border-radius:10px;background:#26334a;color:var(--text);padding:10px 14px;font:inherit;cursor:pointer}
     button.primary{background:var(--accent);color:#10131b;border:0;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
-    .tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:.85rem}.notice{border:1px solid #66502b;background:#2a2115;color:#ffe0a6;padding:10px 12px;border-radius:12px;font-size:.88rem}
+    .tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:.85rem}.notice{border:1px solid #326448;background:#15251d;color:#bde8ca;padding:10px 12px;border-radius:12px;font-size:.88rem}
     @media(max-width:520px){main{padding:12px}form{flex-direction:column}button.primary{min-height:48px}#messages{max-height:none}}
   </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>SANMAEL</h1><div class="sub">Núcleo local • memória privada</div></div>
-    <span class="status" id="engineStatus">Motor local não instalado</span>
+    <div><h1>SANMAEL</h1><div class="sub">Qwen3 0.6B • llama.cpp • execução local</div></div>
+    <span class="status" id="engineStatus">Verificando motor…</span>
   </header>
-  <div class="notice" role="status">Fundação inicial: a memória local funciona, mas o modelo de linguagem ainda não foi integrado. O SANMAEL não vai simular respostas de IA.</div>
+  <div class="notice" id="engineNotice" role="status">Verificando se o motor local está ativo em 127.0.0.1:8080.</div>
   <section id="messages" aria-live="polite" aria-label="Conversa">
-    <div class="msg system">Conversa local pronta. Instale e configure um motor de inferência compatível para ativar respostas generativas.</div>
+    <div class="msg system">Aguardando o motor local. Depois de iniciar o llama-server, esta conversa funcionará sem API remota.</div>
   </section>
   <form id="chatForm">
     <textarea id="prompt" placeholder="Escreva uma mensagem…" aria-label="Mensagem" required></textarea>
@@ -42,7 +43,7 @@
     <button id="clearBtn" type="button">Limpar conversa</button>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
   </div>
-  <p class="hint">Os dados permanecem neste navegador. Exporte um backup antes de limpar os dados do aplicativo ou navegador.</p>
+  <p class="hint">As mensagens e a inferência ficam no aparelho. O primeiro download do modelo exige internet; depois o modelo pode funcionar offline.</p>
 </main>
 <script type="module" src="./src/app.js"></script>
 </body>
