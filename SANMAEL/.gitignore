@@ -1,0 +1,3 @@
+# Model weights are downloaded separately; do not commit large binaries.
+*.gguf
+/models/*.bin
