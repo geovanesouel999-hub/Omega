@@ -1,0 +1,33 @@
+name: SANMAEL Local Model Integration
+
+on:
+  push:
+    branches:
+      - sanmael/bootstrap
+    paths:
+      - "SANMAEL/**"
+      - ".github/workflows/sanmael.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SANMAEL
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/app.js
+          node --check src/memory.js
+          node --check src/settings.js
+          node --check src/llm.js
+      - name: Run memory tests
+        run: node --test tests/*.test.js
