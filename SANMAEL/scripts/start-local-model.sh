@@ -22,4 +22,4 @@ exec "$SERVER" \
   --threads 4 \
   --alias sanmael-qwen3-0.6b \
   --no-webui \
-  --cors-origins http://127.0.0.1:8000,http://localhost:8000
+  --cors-origins http://127.0.0.1:8000,http://localhost:8000,https://sanmael.pages.dev
