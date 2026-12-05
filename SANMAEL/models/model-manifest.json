@@ -1,0 +1,18 @@
+{
+  "id": "sanmael-qwen3-0.6b",
+  "name": "Qwen3 0.6B Instruct (GGUF Q4_0)",
+  "publisher": "Qwen / ggml-org",
+  "source_model": "Qwen/Qwen3-0.6B",
+  "gguf_repository": "ggml-org/Qwen3-0.6B-GGUF",
+  "file": "Qwen3-0.6B-Q4_0.gguf",
+  "download_url": "https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf",
+  "license": "Apache-2.0",
+  "quantization": "Q4_0",
+  "download_size_mb": 429,
+  "parameters": "0.6B",
+  "context_recommended": 2048,
+  "runtime": "llama.cpp",
+  "runtime_api": "OpenAI-compatible /v1/chat/completions",
+  "local_endpoint": "http://127.0.0.1:8080/v1",
+  "notes": "Modelo pequeno para teste em aparelhos com pouca RAM. O tamanho do arquivo não representa o consumo total de RAM durante a inferência. A qualidade é limitada em comparação com modelos maiores."
+}
