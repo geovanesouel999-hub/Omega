@@ -1,5 +1,5 @@
 import { addMessage, getMessages, clearMessages, exportMemory, importMemory } from "./memory.js";
-import { getSettings } from "./settings.js";
+import { getSettings, saveSettings } from "./settings.js";
 import { checkLocalModel, generateReply } from "./llm.js";
 
 const $ = selector => document.querySelector(selector);
@@ -31,6 +31,7 @@ function render(items = (getSettings().rememberConversation ? getMessages() : se
 function showStatus(ready, label) {
   engineStatus.textContent = label;
   engineStatus.classList.toggle("ready", ready);
+  $("#statusDot")?.classList.toggle("ready", ready);
   $("#engineNotice").textContent = ready
     ? "Modelo Qwen3 0.6B conectado. As respostas são geradas no próprio aparelho."
     : "Modelo local desconectado. Inicie o llama-server no aparelho para conversar offline.";
@@ -108,6 +109,30 @@ $("#clearBtn").addEventListener("click", () => {
     clearMessages();
     sessionMessages = [];
     render();
+  }
+});
+
+const memoryToggle = $("#memoryToggle");
+const autonomySelect = $("#autonomySelect");
+const initialSettings = getSettings();
+memoryToggle.checked = initialSettings.rememberConversation;
+autonomySelect.value = initialSettings.autonomy;
+memoryToggle.addEventListener("change", () => {
+  const enabled = memoryToggle.checked;
+  saveSettings({ rememberConversation: enabled });
+  if (!enabled) {
+    sessionMessages = getMessages().slice();
+    render(sessionMessages);
+  } else {
+    render(getMessages());
+  }
+});
+autonomySelect.addEventListener("change", () => saveSettings({ autonomy: autonomySelect.value }));
+
+promptEl.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
   }
 });
 
